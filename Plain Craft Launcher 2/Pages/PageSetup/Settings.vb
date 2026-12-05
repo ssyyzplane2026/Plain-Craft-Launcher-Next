@@ -153,7 +153,7 @@ Public Class Settings
         New Setting("UiCustomPreset", 0),
         New Setting("UiCustomNet", ""),
         New Setting("UiLogoType", 2, OnChanged:=AddressOf FormMain.UpdateBackgroundAndTitleBar),
-        New Setting("UiLogoText", "NCL", OnChanged:=AddressOf FormMain.UpdateBackgroundAndTitleBar),
+        New Setting("UiLogoText", "PCLN", OnChanged:=AddressOf FormMain.UpdateBackgroundAndTitleBar),
         New Setting("UiLogoLeft", False, OnChanged:=AddressOf FormMain.UpdateBackgroundAndTitleBar),
         New Setting("UiMusicVolume", 500),
         New Setting("UiMusicStop", False),
@@ -322,7 +322,7 @@ Public Class Settings
         Dim Value = Entry.GetCache(Instance)
         If Value IsNot Nothing Then Return Value
         '对部分设置强制赋值
-        'Next Craft Launcher：联机功能全地区可用，不再强制隐藏联机主页与联机设置页
+        'Plain Craft Launcher Next：联机功能全地区可用，不再强制隐藏联机主页与联机设置页
         Static ForcedSettings As New Dictionary(Of String, Object) From {
             {"UiHiddenPageLink", False},
             {"UiHiddenSetupLink", False}

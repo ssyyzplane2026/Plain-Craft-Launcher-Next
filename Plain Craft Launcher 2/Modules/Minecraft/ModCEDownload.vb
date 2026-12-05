@@ -1,5 +1,5 @@
 '======================================================================
-' Next Craft Launcher - PCL CE 下载功能移植层
+' Plain Craft Launcher Next - PCL CE 下载功能移植层
 '
 ' 参考 PCL-Community/PCL-CE (dev 分支) 的 DownloadPageModule / GameDownload：
 ' - 社区资源：模组 / 整合包 / 数据包 / 资源包 / 光影包 / 世界 / 收藏夹

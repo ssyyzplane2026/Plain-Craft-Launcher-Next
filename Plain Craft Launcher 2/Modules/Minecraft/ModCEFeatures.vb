@@ -1,5 +1,5 @@
 '======================================================================
-' Next Craft Launcher - PCL CE 兼容增强模块
+' Plain Craft Launcher Next - PCL CE 兼容增强模块
 '
 ' 参考 PCL-Community/PCL-CE (dev) 的实现：
 ' - 下载：官方源 + BMCLAPI + MirrorZ + MCIM + 8mi 多源回退
@@ -16,7 +16,7 @@ Imports Newtonsoft.Json.Linq
 
 Public Module ModCEFeatures
 
-    Public Const LauncherName As String = "Next Craft Launcher"
+    Public Const LauncherName As String = "Plain Craft Launcher Next"
     Public Const EasyTierVersion As String = "2.6.4"
 
     Private ReadOnly HttpClientInstance As New HttpClient() With {.Timeout = TimeSpan.FromSeconds(30)}

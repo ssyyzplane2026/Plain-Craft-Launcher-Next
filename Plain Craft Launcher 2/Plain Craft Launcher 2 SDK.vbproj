@@ -4,7 +4,7 @@
     <TargetFramework>net48</TargetFramework>
     <UseWPF>true</UseWPF>
     <RootNamespace>PCL</RootNamespace>
-    <AssemblyName>Next Craft Launcher</AssemblyName>
+    <AssemblyName>Plain Craft Launcher Next</AssemblyName>
     <MyType>Custom</MyType>
     <OptionExplicit>On</OptionExplicit>
     <OptionCompare>Binary</OptionCompare>

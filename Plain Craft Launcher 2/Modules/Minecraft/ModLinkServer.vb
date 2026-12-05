@@ -14,7 +14,7 @@ Imports System.Net.Sockets
 
 Public Module ModLinkServer
 
-    Public Const BrandName As String = "Next Craft Launcher"
+    Public Const BrandName As String = "Plain Craft Launcher Next"
     Public Const DefaultPublicNode As String = "wss://center.node.1tmc.top"
 
     Private ReadOnly HttpClientInstance As New HttpClient() With {.Timeout = TimeSpan.FromSeconds(60)}

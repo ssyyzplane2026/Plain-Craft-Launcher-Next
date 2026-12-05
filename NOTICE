@@ -1,4 +1,4 @@
-Next Craft Launcher (NCL)
+Plain Craft Launcher Next (PCLN)
 Copyright (c) 2026 ssyyzplane2026
 
 本项目是第三方基于 Plain Craft Launcher (PCL) 独立进行二次创作的产物，
@@ -21,7 +21,7 @@ Copyright (c) 2026 ssyyzplane2026
    - Pages/PageLink/PageServerMain.*          一键开服页
    - Pages/PageLink/PageLinkMain.*            联机主页（PCL CE 全地区开房 / 加入）
    - Install-Environment.ps1、Run-Launcher.cmd、tools/rebuild_icon.py
-   - README.md、NOTICE、LICENSE、docs/ 以及 Images/icon.ico 中重绘的 NCL 字样
+   - README.md、CHANGELOG.md、NOTICE、LICENSE、docs/ 以及 Images/icon.ico 中重绘的 PCLN 字样
 
    Copyright (c) 2026 ssyyzplane2026
    Licensed under the Apache License, Version 2.0.
@@ -58,19 +58,20 @@ Copyright (c) 2026 ssyyzplane2026
 
 - 条款 1：明确声明本项目为第三方基于 PCL 独立二次创作的产物
           （见本文件、README 与启动器「关于」页面）。
+- 条款 2：名称采用「Plain Craft Launcher Next」——以「Plain Craft Launcher」
+          开头，并附加第三方后缀「Next」以表明由第三方修改；程序集名、
+          窗口标题、关于页与启动标识同步统一。此前使用的「Next Craft Launcher」
+          不符合该条，已于 1.0.0 发布同日更名。
+          注：指南原文示例包含「(PCL)」缩写。本项目名称未逐字包含该缩写，
+          若上游要求严格字面匹配，可进一步采用
+          「Plain Craft Launcher (PCL) - Next」，或向
+          https://github.com/Meloong-Git/PCL/discussions 申请名称例外。
 - 条款 3：关于页面首位给出「龙腾猫跃」署名及赞助链接
           https://meloong.com/afd/a/LTCat；源代码已公开；继续保留并使用根目录
           LICENCE 作为指南文件。
 - 条款 4：保留 PCL 原有的 Minecraft 正版购买劝导与赞助劝导，
           未削弱 McLaunchPrecheck 相关实现。
 - 条款 5：保留 PCL 蓝色主题主色相；未实现任何与 PCL 赞助解锁功能类似的功能或表现。
-
-⚠ 条款 2（名称）提示：指南要求重度使用的衍生作品名称以
-「Plain Craft Launcher (PCL)」开头，并在其后添加足以表现由第三方修改的后缀。
-本项目沿用使用者指定的名称「Next Craft Launcher」，与该条文字要求存在差异。
-若需完全合规，建议更名为「Plain Craft Launcher (PCL) - Next Craft」，
-或向上游作者申请名称例外（https://github.com/Meloong-Git/PCL/discussions）。
-在更名前，本项目不主张已满足该条；其余条款均照常履行。
 
 ================================================================================
 三、功能参考与致谢

@@ -449,7 +449,7 @@ Public Class FormMain
             End Try
             '清理自动更新文件
             Try
-                FileUtils.Delete(Paths.Base & "PCL\Next Craft Launcher.exe")
+                FileUtils.Delete(Paths.Base & "PCL\Plain Craft Launcher Next.exe")
             Catch ex As Exception
                 Logger.Warn(ex, "清理自动更新文件失败")
             End Try
@@ -795,11 +795,11 @@ Public Class FormMain
                 End Try
         End Select
         FrmSetupUI?.CardLogo.TriggerForceResize()
-        '标题栏文本：品牌字样固定为 NCL（Next Craft Launcher）
+        '标题栏文本：品牌字样固定为 PCLN（Plain Craft Launcher Next）
         ShapeTitleLogo.Visibility = Visibility.Collapsed
         ImageTitleLogo.Visibility = Visibility.Collapsed
         LabTitleLogo.Visibility = Visibility.Visible
-        LabTitleLogo.Text = "NCL"
+        LabTitleLogo.Text = "PCLN"
         '标题栏文本是否居左
         PanTitleMain.ColumnDefinitions(0).Width = New GridLength(If(Settings.Get(Of Boolean)("UiLogoLeft") AndAlso Settings.Get(Of Integer)("UiLogoType") = 0, 0, 1), GridUnitType.Star)
     End Sub

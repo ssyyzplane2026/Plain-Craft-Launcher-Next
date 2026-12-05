@@ -8,5 +8,5 @@ if errorlevel 1 (
     exit /b 1
 )
 
-start "" "%ROOT%Plain Craft Launcher 2\bin\Release\Next Craft Launcher.exe"
+start "" "%ROOT%Plain Craft Launcher 2\bin\Release\Plain Craft Launcher Next.exe"
 endlocal

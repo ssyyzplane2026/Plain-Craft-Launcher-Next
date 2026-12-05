@@ -4,7 +4,7 @@
     [switch]$Build
 )
 
-# Next Craft Launcher - 环境自动安装（基于 PCL 的二次创作）
+# Plain Craft Launcher Next - 环境自动安装（基于 PCL 的二次创作）
 # 所有运行时与工具均安装到本工作区的 tools 目录（默认 D:\Next Craft Launcher\tools）。
 
 $ErrorActionPreference = "Stop"
@@ -175,7 +175,7 @@ if ($Build) {
     $Project = Join-Path $PSScriptRoot "Plain Craft Launcher 2\Plain Craft Launcher 2 SDK.vbproj"
     & $DotNetExe build $Project -c Release -v minimal "-p:FrameworkPathOverride=$RefAsm"
     if ($LASTEXITCODE -ne 0) { throw "启动器构建失败" }
-    Write-Host "构建完成：$PSScriptRoot\Plain Craft Launcher 2\bin\Release\Next Craft Launcher.exe"
+    Write-Host "构建完成：$PSScriptRoot\Plain Craft Launcher 2\bin\Release\Plain Craft Launcher Next.exe"
 }
 
 Write-Host "环境准备完成。所有运行时与工具均位于：$Tools"
