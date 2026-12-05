@@ -3,6 +3,7 @@ Public Class MyMsgLogin
     Private UserCode As String '需要用户在网页上输入的设备代码
     Private DeviceCode As String '用于轮询的设备代码
     Private Website As String '验证网页的网址
+    Private IsAuthCodeMode As Boolean = False '内置官方 Client ID 时使用授权码流
 
 #Region "弹窗"
 
@@ -15,6 +16,7 @@ Public Class MyMsgLogin
             Btn1.Name = Btn1.Name & GetUuid()
             Btn2.Name = Btn2.Name & GetUuid()
             Btn3.Name = Btn3.Name & GetUuid()
+            Btn4.Name = Btn4.Name & GetUuid()
             MyConverter = Converter
             ShapeLine.StrokeThickness = GetWPFSize(1)
             Data = Converter.Content
@@ -51,7 +53,7 @@ Public Class MyMsgLogin
             End Sub, 30),
             AaOpacity(Me, -Opacity, 80, 20),
             AaDouble(Sub(i) TransformPos.Y += i, 20 - TransformPos.Y, 150, 0, New AniEaseOutFluent),
-            AaDouble(Sub(i) TransformRotate.Angle += i, 6 - TransformRotate.Angle, 150, 0, New AniEaseInFluent(AniEasePower.Weak)),
+            AaDouble(Sub(i) TransformRotate.Angle += i, 6 - TransformRotate.Angle, 150, 0, New AniEaseOutFluent(AniEasePower.Weak)),
             AaCode(Sub() CType(Parent, Grid).Children.Remove(Me), , True)
         }, "MyMsgBox " & Uuid)
     End Sub
@@ -80,17 +82,31 @@ Public Class MyMsgLogin
     End Sub
 
     Private Sub Init()
-        UserCode = Data("user_code")
-        DeviceCode = Data("device_code")
-        Website = Data("verification_uri")
-        '设置 UI
-        LabTitle.Text = "登录 Minecraft"
-        LabCaption.Text =
-            $"登录网页将自动开启，请在网页中输入 {UserCode}（已自动复制）。" & vbCrLf & vbCrLf &
-            $"如果网络环境不佳，网页可能一直加载不出来，届时请使用加速器或 VPN 改善网络环境。" & vbCrLf &
-            $"你也可以用其他设备打开 {Website} 并输入上述代码。"
+        IsAuthCodeMode = Data("auth_code_mode") IsNot Nothing AndAlso Data("auth_code_mode").ToObject(Of Boolean)()
+        UserCode = If(Data("user_code") Is Nothing, "", Data("user_code").ToString())
+        DeviceCode = If(Data("device_code") Is Nothing, "", Data("device_code").ToString())
+        Website = Data("verification_uri").ToString()
         CustomEventService.SetEventData(Btn1, Website)
-        CustomEventService.SetEventData(Btn2, UserCode)
+        If IsAuthCodeMode Then
+            '内置微软官方公开 Client ID：授权码流，由用户粘贴回调链接完成
+            LabTitle.Text = "登录 Minecraft（正版验证）"
+            LabCaption.Text =
+                "登录网页将自动开启，请在网页中完成微软账号登录。" & vbCrLf & vbCrLf &
+                "登录完成后浏览器会跳转到一个空白页面，请把地址栏的完整链接（包含 code=...）粘贴到下方输入框，然后点击「完成登录」。" & vbCrLf & vbCrLf &
+                "本版本已内置微软官方公开客户端 ID，无需自行申请 Azure 应用或填写任何 API。" & vbCrLf &
+                "如果网络环境不佳，网页可能一直加载不出来，届时请使用加速器或 VPN 改善网络环境。"
+            TextAuthCode.Visibility = Visibility.Visible
+            Btn2.Visibility = Visibility.Collapsed
+            Btn4.Visibility = Visibility.Visible
+        Else
+            '自建 Azure 应用：标准设备码流
+            LabTitle.Text = "登录 Minecraft"
+            LabCaption.Text =
+                $"登录网页将自动开启，请在网页中输入 {UserCode}（已自动复制）。" & vbCrLf & vbCrLf &
+                $"如果网络环境不佳，网页可能一直加载不出来，届时请使用加速器或 VPN 改善网络环境。" & vbCrLf &
+                $"你也可以用其他设备打开 {Website} 并输入上述代码。"
+            CustomEventService.SetEventData(Btn2, UserCode)
+        End If
         '启动工作线程
         RunInNewThread(AddressOf WorkThread, "MyMsgLogin")
     End Sub
@@ -99,6 +115,10 @@ Public Class MyMsgLogin
         Thread.Sleep(2000)
         If MyConverter.IsExited Then Return
         OpenWebsite(Website)
+        If IsAuthCodeMode Then
+            '授权码流由用户在弹窗中粘贴回调链接触发，这里不做轮询
+            Return
+        End If
         ClipboardSet(UserCode)
         Thread.Sleep((Data("interval").ToObject(Of Integer) - 1) * 1000)
         '轮询
@@ -111,7 +131,7 @@ Public Class MyMsgLogin
                         "grant_type=urn:ietf:params:oauth:grant-type:device_code" & "&" &
                         "client_id=" & OAuthClientId & "&" &
                         "device_code=" & DeviceCode & "&" &
-                        "scope=XboxLive.signin%20offline_access",
+                        "scope=" & MsDeviceScope,
                     ContentType:="application/x-www-form-urlencoded",
                     Timeout:=5000 + UnknownFailureCount * 5000,
                     MakeLog:=False, RequireJson:=True)
@@ -155,6 +175,43 @@ Public Class MyMsgLogin
                 End If
             End Try
         Loop
+    End Sub
+
+    '授权码流：从粘贴的回调链接中提取 code 并兑换令牌
+    Private Sub Btn4_Click() Handles Btn4.Click
+        If Not IsAuthCodeMode OrElse MyConverter.IsExited Then Return
+        Dim Raw As String = If(TextAuthCode.Text, "").Trim()
+        If String.IsNullOrWhiteSpace(Raw) Then
+            Hint("请先粘贴浏览器地址栏的完整链接！", HintType.Red)
+            Return
+        End If
+        Dim Code As String = Raw
+        Dim QIndex As Integer = Raw.IndexOf("code=", StringComparison.OrdinalIgnoreCase)
+        If QIndex >= 0 Then
+            Code = Raw.Substring(QIndex + 5)
+            Dim AmpIndex As Integer = Code.IndexOf("&"c)
+            If AmpIndex >= 0 Then Code = Code.Substring(0, AmpIndex)
+            Code = Uri.UnescapeDataString(Code)
+        End If
+        If String.IsNullOrWhiteSpace(Code) Then
+            Hint("未能从链接中识别 code，请复制完整的地址栏链接！", HintType.Red)
+            Return
+        End If
+        Btn4.IsEnabled = False
+        RunInNewThread(
+            Sub()
+                Try
+                    Dim Tokens = MsLoginStep1ByCode(Code)
+                    Finished({Tokens.OAuthAccessToken, Tokens.OAuthRefreshToken})
+                Catch ex As Exception
+                    Logger.Warn(ex, "微软授权码兑换失败")
+                    RunInUi(
+                        Sub()
+                            Btn4.IsEnabled = True
+                            Hint("登录失败：" & ex.Message, HintType.Red)
+                        End Sub)
+                End Try
+            End Sub, "MsAuthCode")
     End Sub
 
 End Class

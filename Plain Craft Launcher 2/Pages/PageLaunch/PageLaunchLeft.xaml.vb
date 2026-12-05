@@ -292,7 +292,10 @@ Public Class PageLaunchLeft
         '获取页面的可用种类并回写缓存
         Dim Type As PageType
         Dim LoginPageType As Integer
-        If McInstanceSelected IsNot Nothing Then
+        If Settings.Get(Of Boolean)("LinkAuthEnabled") Then
+            '全局第三方验证（Authlib-Injector）优先，切换版本后依然生效
+            LoginPageType = 4
+        ElseIf McInstanceSelected IsNot Nothing Then
             LoginPageType = Settings.Get(Of Integer)("VersionServerLogin", Instance:=McInstanceSelected)
             '缓存当前版本的页面种类，下一次打开 McInstanceSelected 为空时才能加载出正确的页面
             Settings.Set("LoginPageType", LoginPageType)

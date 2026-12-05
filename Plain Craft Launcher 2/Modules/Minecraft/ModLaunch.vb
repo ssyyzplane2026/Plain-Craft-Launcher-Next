@@ -878,17 +878,35 @@ LoginFinish:
         End Try
     End Function
 
-    '微软登录步骤 1，原始登录：获取 DeviceCode 并开启登录网页
+    '微软登录步骤 1，原始登录：授权码流（内置官方 Client ID）或设备码流（自建 Azure 应用）
     Private Function MsLoginStep1New(Data As LoaderTask(Of McLoginMs, McLoginResult)) As (OAuthAccessToken As String, OAuthRefreshToken As String)
         '参考：https://learn.microsoft.com/zh-cn/entra/identity-platform/v2-oauth2-device-code
 
         '初始请求
 Retry:
         McLaunchLog("开始微软登录步骤 1/6（原始登录）")
-        Dim PrepareJson As JObject = NetRequestByClientRetry("https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode", HttpMethod.Post,
-            Content:=$"client_id={OAuthClientId}&tenant=/consumers&scope=XboxLive.signin%20offline_access",
-            ContentType:="application/x-www-form-urlencoded", RequireJson:=True).DeserializeJson()
-        McLaunchLog("网页登录地址：" & PrepareJson("verification_uri").ToString)
+        Dim PrepareJson As JObject
+        If UseOfficialMsAuth Then
+            '使用微软官方公开的 Minecraft 客户端 ID，走 Live 授权码流。
+            '该 ID 属于微软第一方应用，无需注册 Azure 应用、无需 Mojang AppID 白名单审核，也不支持设备码流。
+            Dim AuthUrl As String = MsAuthorizeUrl & "?client_id=" & OAuthClientId &
+                "&response_type=code&scope=" & MsOfficialScope &
+                "&redirect_uri=" & Uri.EscapeDataString(MsRedirectUri) & "&prompt=select_account"
+            PrepareJson = New JObject()
+            PrepareJson("verification_uri") = AuthUrl
+            PrepareJson("user_code") = ""
+            PrepareJson("device_code") = ""
+            PrepareJson("interval") = 5
+            PrepareJson("expires_in") = 900
+            PrepareJson("auth_code_mode") = True
+            McLaunchLog("网页登录地址（授权码流）：" & AuthUrl)
+        Else
+            '用户通过环境变量提供了自建 Azure 应用的 Client ID，切回标准设备码流
+            PrepareJson = NetRequestByClientRetry("https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode", HttpMethod.Post,
+                Content:=$"client_id={OAuthClientId}&tenant=/consumers&scope={MsDeviceScope}",
+                ContentType:="application/x-www-form-urlencoded", RequireJson:=True).DeserializeJson()
+            McLaunchLog("网页登录地址：" & PrepareJson("verification_uri").ToString)
+        End If
 
         '弹窗
         Dim Converter As New MyMsgBoxConverter With {.Content = PrepareJson, .ForceWait = True, .Type = MyMsgBoxType.Login}
@@ -910,14 +928,31 @@ Retry:
             Return (Converter.Result(0), Converter.Result(1))
         End If
     End Function
+    '微软登录步骤 1，授权码流：用浏览器回调链接中的 code 换取 {OAuth AccessToken, OAuth RefreshToken}
+    Public Function MsLoginStep1ByCode(Code As String) As (OAuthAccessToken As String, OAuthRefreshToken As String)
+        McLaunchLog("开始微软登录步骤 1/6（授权码兑换）")
+        Dim Raw As String = NetRequestByClientRetry(MsTokenUrl, HttpMethod.Post,
+            Content:="client_id=" & OAuthClientId &
+                     "&code=" & StringUtils.FormUrlEscape(Code) &
+                     "&grant_type=authorization_code" &
+                     "&redirect_uri=" & Uri.EscapeDataString(MsRedirectUri) &
+                     "&scope=" & MsOfficialScope,
+            ContentType:="application/x-www-form-urlencoded", RequireJson:=True)
+        Dim Json As JObject = Raw.DeserializeJson()
+        If Json("access_token") Is Nothing Then Throw New Exception("微软未返回访问令牌：" & Json.ToString())
+        McLaunchLog("令牌过期时间：" & Json("expires_in").ToString & " 秒")
+        Hint("网页登录成功！", HintType.Green)
+        Return (Json("access_token").ToString, Json("refresh_token").ToString)
+    End Function
     '微软登录步骤 1，刷新登录：从 OAuth Code 或 OAuth RefreshToken 获取 {OAuth AccessToken, OAuth RefreshToken}
     Private Function MsLoginStep1Refresh(Code As String) As (OAuthAccessToken As String, OAuthRefreshToken As String)
         McLaunchLog("开始微软登录步骤 1/6（刷新登录）")
 
+        Dim Scope As String = If(UseOfficialMsAuth, MsOfficialScope, MsDeviceScope)
         Dim Result As String
         Try
-            Result = NetRequestByClientMultiple("https://login.live.com/oauth20_token.srf", HttpMethod.Post,
-                Content:=$"client_id={OAuthClientId}&refresh_token={StringUtils.FormUrlEscape(Code)}&grant_type=refresh_token&scope=XboxLive.signin%20offline_access",
+            Result = NetRequestByClientMultiple(MsTokenUrl, HttpMethod.Post,
+                Content:=$"client_id={OAuthClientId}&refresh_token={StringUtils.FormUrlEscape(Code)}&grant_type=refresh_token&scope={Scope}",
                 ContentType:="application/x-www-form-urlencoded",
                 Headers:={{"Accept-Language", "en-US,en;q=0.5"}, {"X-Requested-With", "XMLHttpRequest"}},
                 ThreadCount:=2)

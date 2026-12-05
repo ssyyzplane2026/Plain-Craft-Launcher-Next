@@ -4,6 +4,64 @@
 
 ---
 
+## [1.0.1] — 2026-12-05
+
+首个功能增补版本。补齐 **正版验证、CurseForge 与第三方验证登录** 三块能力，且全部**开箱即用、无需用户自行申请或填写任何 API / Client ID**。
+
+### ✨ 新增功能
+
+#### 完整的微软正版验证（免配置）
+- 内置微软**官方公开的 Minecraft 客户端 ID** `00000000402b5328`（官方启动器与大量开源启动器使用的第一方应用），无需注册 Azure 应用、无需向 Mojang 提交 AppID 白名单审核、无需填写任何密钥。
+- 由于该官方应用未开启公共客户端流，登录流程由上游的设备码流改为 **Live 授权码流**：启动页选择「正版」→ 浏览器自动打开微软官方登录页 → 登录后把空白页地址栏的完整链接（含 `code=`）粘贴回登录窗口 → 点击「完成登录」。
+- 登录窗口新增回调链接输入框，支持直接粘贴完整 URL 或单独的 `code`；兑换失败会给出明确提示并允许重试。
+- 保留高级通道：设置环境变量 `PCL_MS_CLIENT_ID`（自建 Azure 应用）后自动切回标准设备码流，刷新令牌的 scope / 端点也会同步切换。
+
+#### 完整的 CurseForge 功能（免 API Key）
+- 模组、整合包、材质包、资源包、光影、世界（地图）的搜索、详情、版本列表与文件下载全部可用。
+- 未配置官方 Key 时，请求自动重写到 **MCIM 镜像**（`api.curseforge.com` → `mod.mcimirror.top/curseforge`，`*.forgecdn.net` → `mod.mcimirror.top`）。MCIM 100% 兼容 CurseForge 官方 API 结构，鉴权由镜像侧代付，用户无需申请 API Key。
+- 重写在 `SecretCdnSign`（普通请求）与 `SecretHeadersSign`（下载线程）两处生效，覆盖所有调用路径，且为幂等操作。
+- 修复上游「无 Key 时仍添加空 `x-api-key` 头」的问题；下载源默认由「优先官方」改为「优先镜像」，避免官方源 403 拖慢首次加载。
+- 保留高级通道：设置环境变量 `PCL_CURSEFORGE_API_KEY` 后自动切换为官方 API 直连并带鉴权头。
+
+#### 第三方验证登录（Authlib-Injector / 外置登录）
+- **设置 → 联机与账户 → 第三方验证登录**：填写 Yggdrasil 认证服务器地址、显示名称、注册页；默认预置 **LittleSkin**（`https://littleskin.cn/api/yggdrasil`）。
+- 提供「启用并切换」「测试连接」「使用 LittleSkin」「恢复正版 / 离线」四个操作：启用后自动写入全局与当前版本实例的登录配置，启动页立即切换到第三方登录界面，使用皮肤站账号（邮箱/用户名 + 密码）登录，并自动注入 authlib-injector。
+- 启用后**切换游戏版本依然生效**（在启动页刷新逻辑中做全局优先判断），解决上游第三方登录仅按单个版本生效的问题。
+- 设置页新增「正版验证（微软）」与「CurseForge 与官方服务」两张状态卡片，可查看当前凭据状态、测试 CurseForge 连通性、查看登录说明、一键前往正版登录。
+
+### 🐛 修复与调整
+- 移除每次启动弹出的上游「开源版本说明」——该提示声称正版登录与 CurseForge 需要用户自行申请密钥，与本版本实际情况不符；改为在日志中记录凭据就绪状态。
+- 设置页左侧「联机」子选项卡更名为「**联机与账户**」，容纳新增的账户与验证配置。
+- 关于页版本显示更新为 `1.0.1`，并补充本次三项新能力的说明。
+
+### 📦 发布形态
+- **`PlainCraftLauncherNext-1.0.1.exe` 为单文件绿色版**（本地构建产物名 `Plain Craft Launcher Next.exe`）：所有托管 DLL、皮肤模板、帮助文档、Forge 安装器 jar 与 native `libwebp.dll` 均已嵌入，无需附带任何依赖文件。
+- 运行时在 exe 同级目录自动创建 `PCL\` 存放日志、设置与释放的 native DLL；需要 **.NET Framework 4.8**。
+
+### ⚠️ 已知限制
+- 微软官方公开客户端 ID 不支持设备码流，因此正版登录需要**手动粘贴一次浏览器回调链接**（无需输入账号密码到启动器，凭据仍只在微软官方网页提交）。
+- MCIM 为**非官方**镜像，新发布文件可能有缓存同步延迟；如需实时数据可由高级用户配置官方 API Key 直连。
+- 本次验证为编译级 + 单文件独立启动级 + 端点连通性级验证（授权页、CurseForge 镜像、LittleSkin 元数据均实测 HTTP 200），**未使用真实微软账号完成端到端正版登录，也未做 GUI 全量截图与真实双客户端跨地区联调**。
+- 更新与联网通知、赞助解锁主题切换、百宝箱仍为上游未开放功能。
+
+### 🔐 校验信息
+| 项目 | 值 |
+| --- | --- |
+| Release 附件名 | `PlainCraftLauncherNext-1.0.1.exe` |
+| 大小 | 5,849,600 字节 |
+| SHA-256 | `FC4C18A80120797991498F016687735445B69F30BBB05D8D60FBBA63E1F8DD31` |
+
+```powershell
+Get-FileHash "PlainCraftLauncherNext-1.0.1.exe" -Algorithm SHA256
+```
+
+### 📄 许可与致谢
+- 新增代码：[Apache-2.0](LICENSE)；源自 PCL 的代码仍受《PCL 分发有限许可》与《**PCL 存储库合理使用指南**》约束（`LICENCE` / `NOTICE`），**未**被重新授权为 Apache-2.0。
+- 致谢：[Meloong-Git/PCL](https://github.com/Meloong-Git/PCL)（龙腾猫跃）、[PCL-Community/PCL-CE](https://github.com/PCL-Community/PCL-CE)、[Axolotl-Launcher/Axolotl](https://github.com/Axolotl-Launcher/Axolotl)、[MCIM](https://www.mcimirror.top/)（CurseForge / Modrinth 镜像）、[authlib-injector](https://github.com/yushijinhun/authlib-injector)。
+- 二次开发：ssyyzplane2026。本作品为第三方二次创作，与 PCL 官方无隶属关系。
+
+---
+
 ## [1.0.0] — 2026-12-05
 
 首个正式版本。基于 **Plain Craft Launcher (PCL)** 二次开发：保留 PCL 原版界面与「原汁原味」的下载体验，新增全地区可用的游戏下载、联机、一键开服与自动环境安装。
@@ -51,7 +109,7 @@
 
 ### ⚠️ 已知限制
 - 本次验证为编译级 + 单文件独立启动级验证，**未进行 GUI 全量回归与真实双客户端跨地区联调**；联机效果依赖 EasyTier / Terracotta 公共节点的可用性。
-- 沿用 PCL 上游开源构建设定：首次启动会弹出「开源版本说明」。正版登录（微软 Client ID）、CurseForge API Key、更新与联网通知等功能需自行申请密钥并填入 `ModSecret.vb`；主题切换、百宝箱为上游赞助限定功能。
+- 沿用 PCL 上游开源构建设定：首次启动会弹出「开源版本说明」。正版登录（微软 Client ID）、CurseForge API Key、更新与联网通知等功能需自行申请密钥并填入 `ModSecret.vb`；主题切换、百宝箱为上游赞助限定功能。（**该限制已在 1.0.1 解除**，见上方 1.0.1 章节。）
 - 仅面向 Windows 平台。
 - 已按《PCL 存储库合理使用指南》条款 2 调整名称结构；指南原文示例含 `(PCL)` 缩写，若上游要求逐字匹配，可进一步采用 `Plain Craft Launcher (PCL) - Next` 或向作者申请名称例外。
 

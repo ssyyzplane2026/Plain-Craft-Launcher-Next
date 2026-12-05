@@ -6,10 +6,27 @@ Friend Module ModSecret
     Public Const VersionBranchMain As String = "OpenSource"
     '在开源版的注册表与常规版的注册表隔离，以防数据冲突
     Public Const RegFolder As String = "PCLDebug"
-    '用于微软登录的 ClientId
-    Public OAuthClientId As String = If(Environment.GetEnvironmentVariable("PCL_MS_CLIENT_ID"), "")
-    'CurseForge API Key
+    '微软官方公开的 Minecraft 客户端 ID（官方启动器与大量开源启动器均使用）。
+    '它属于微软第一方应用，无需自行注册 Azure 应用、无需 Mojang AppID 审核，也无需用户填写任何 API。
+    '若需要使用自建 Azure 应用，设置环境变量 PCL_MS_CLIENT_ID 覆盖即可，程序会自动切回设备码流。
+    Public Const OfficialMsClientId As String = "00000000402b5328"
+    Public ReadOnly Property UseOfficialMsAuth As Boolean
+        Get
+            Return String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("PCL_MS_CLIENT_ID"))
+        End Get
+    End Property
+    '用于微软登录的 ClientId（默认内置，开箱即用）
+    Public OAuthClientId As String = If(Environment.GetEnvironmentVariable("PCL_MS_CLIENT_ID"), OfficialMsClientId)
+    'CurseForge API Key：留空时自动走 MCIM 镜像（由镜像代付鉴权，无需用户申请 Key）。
+    '若需要使用官方源，设置环境变量 PCL_CURSEFORGE_API_KEY 即可。
     Public CurseForgeAPIKey As String = If(Environment.GetEnvironmentVariable("PCL_CURSEFORGE_API_KEY"), "")
+    Public Const CurseForgeMirrorHost As String = "mod.mcimirror.top"
+    '微软授权码流（官方公开 Client ID 使用 Live 端点，不支持设备码流）
+    Public Const MsAuthorizeUrl As String = "https://login.live.com/oauth20_authorize.srf"
+    Public Const MsTokenUrl As String = "https://login.live.com/oauth20_token.srf"
+    Public Const MsRedirectUri As String = "https://login.live.com/oauth20_desktop.srf"
+    Public Const MsOfficialScope As String = "service::user.auth.xboxlive.com::MBI_SSL"
+    Public Const MsDeviceScope As String = "XboxLive.signin%20offline_access"
     '用于匿名数据收集的腾讯云日志服务上报 URL，形如 https://{region}.cls.tencentcs.com/track?topic_id={topic_id}
     Public Const ClsBaseUrl As String = ""
 
@@ -18,8 +35,26 @@ Friend Module ModSecret
     '照搬 PCL CE 的全地区下载能力：不启用任何地区/法规锁区限制。
     Public Const RestrictMcDownload As Boolean = False
     Friend Function SecretCdnSign(UrlWithMark As String) As String
+        UrlWithMark = CurseForgeMirrorRewrite(UrlWithMark)
         If Not UrlWithMark.EndsWithF("{CDN}") Then Return UrlWithMark
         Return UrlWithMark.Replace("{CDN}", "").Replace(" ", "%20")
+    End Function
+    ''' <summary>
+    ''' 未配置 CurseForge 官方 API Key 时，把官方域重写到免 Key 的 MCIM 镜像。
+    ''' MCIM 100% 兼容 CurseForge 官方 API 结构，且鉴权由镜像侧代付，用户无需申请任何 Key。
+    ''' 若已提供官方 Key，则保持直连官方 API。该替换是幂等的。
+    ''' </summary>
+    Friend Function CurseForgeMirrorRewrite(Url As String) As String
+        If String.IsNullOrEmpty(Url) OrElse Not String.IsNullOrWhiteSpace(CurseForgeAPIKey) Then Return Url
+        If Url.Contains("api.curseforge.com") Then
+            Return Url.Replace("api.curseforge.com", CurseForgeMirrorHost & "/curseforge")
+        End If
+        If Url.Contains("edge.forgecdn.net") OrElse Url.Contains("mediafilez.forgecdn.net") OrElse Url.Contains("media.forgecdn.net") Then
+            Return Url.Replace("edge.forgecdn.net", CurseForgeMirrorHost).
+                       Replace("mediafilez.forgecdn.net", CurseForgeMirrorHost).
+                       Replace("media.forgecdn.net", CurseForgeMirrorHost)
+        End If
+        Return Url
     End Function
     ''' <summary>
     ''' 设置 Headers 的 UA、Referer。
@@ -35,7 +70,16 @@ Friend Module ModSecret
             End If
         End If
         If Not SimulateBrowserHeaders Then Req.Headers.Add("Referer", $"http://{VersionCode}.open.pcl2.server/")
-        If Url.Contains("api.curseforge.com") OrElse Url.Contains("forgecdn.net") Then Req.Headers.Add("x-api-key", CurseForgeAPIKey)
+        If Url.Contains("api.curseforge.com") OrElse Url.Contains("forgecdn.net") Then
+            '不再添加空的 x-api-key 头（HttpClient 会拒绝空值，且官方源无 Key 必然 403）
+            If Not String.IsNullOrWhiteSpace(CurseForgeAPIKey) Then Req.Headers.Add("x-api-key", CurseForgeAPIKey)
+        End If
+        '兜底：下载线程会在 HttpRequestMessage 创建之后才调用本方法，此处同步重写 RequestUri
+        If String.IsNullOrWhiteSpace(CurseForgeAPIKey) AndAlso Req.RequestUri IsNot Nothing Then
+            Dim Original As String = Req.RequestUri.ToString()
+            Dim Rewritten As String = CurseForgeMirrorRewrite(Original)
+            If Rewritten <> Original Then Req.RequestUri = New Uri(Rewritten)
+        End If
     End Sub
 
 #End Region

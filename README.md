@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6" alt="Platform" />
   <img src="https://img.shields.io/badge/.NET-Framework%204.8-68217A" alt=".NET Framework 4.8" />
   <img src="https://img.shields.io/badge/language-VB.NET%20%2F%20WPF-512BD4" alt="VB.NET / WPF" />
-  <img src="https://img.shields.io/badge/version-1.0.0-0078D6" alt="Version 1.0.0" />
+  <img src="https://img.shields.io/badge/version-1.0.1-0078D6" alt="Version 1.0.1" />
 </p>
 
 > ⚠️ **非官方声明**
@@ -72,6 +72,13 @@
 - `Install-Environment.ps1`：JRE 21、Terracotta、EasyTier、`Packet.dll`、.NET SDK 8 与 net48 引用程序集，优先安装到 D 盘 `tools/`。
 - `Run-Launcher.cmd`：复查环境并一键启动。
 
+### 账户与验证（1.0.1 新增）
+
+- **微软正版验证**：内置微软官方公开的 Minecraft 客户端 ID（`00000000402b5328`），走 Live 授权码流，**无需自行注册 Azure 应用、无需 Mojang AppID 审核、无需填写任何 API**。登录时自动打开微软官方网页，把跳转后地址栏的完整链接（含 `code=`）粘贴回启动器登录窗口即可完成验证。
+- **CurseForge 完整功能**：模组、整合包、材质包、光影与世界（地图）的搜索、详情与文件下载默认走 MCIM 镜像（`mod.mcimirror.top/curseforge`，100% 兼容官方 API 结构、鉴权由镜像代付），**无需申请 API Key**；下载源默认优先镜像，避免官方源 403。
+- **第三方验证登录（Authlib-Injector / 外置登录）**：在 **设置 → 联机与账户 → 第三方验证登录** 中填写 Yggdrasil 认证服务器（默认预置 LittleSkin）、显示名称与注册页，点击「启用并切换」即可在启动页用皮肤站账号（邮箱/用户名 + 密码）登录；支持测试连接、LittleSkin 一键预设与恢复正版 / 离线。启用后切换游戏版本依然生效。
+- **高级选项**：设置环境变量 `PCL_MS_CLIENT_ID` 可改用自建 Azure 应用（自动切回设备码流），`PCL_CURSEFORGE_API_KEY` 可切换 CurseForge 官方 API 直连。
+
 ### 界面与品牌
 
 - 保留 PCL 原版界面、蓝色主题、正版购买与赞助劝导。
@@ -82,27 +89,27 @@
 
 ## 获取发布版（推荐）
 
-**最新版本：[1.0.0](https://github.com/ssyyzplane2026/Plain-Craft-Launcher-Next/releases/tag/v1.0.0)**（2026-12-05）
+**最新版本：[1.0.1](https://github.com/ssyyzplane2026/Plain-Craft-Launcher-Next/releases/tag/v1.0.1)**（2026-12-05）
 
 | 文件 | 说明 |
 | --- | --- |
-| `PlainCraftLauncherNext-1.0.0.exe` | **单文件绿色版**，所有依赖已嵌入，双击即用，无需附带任何 DLL 或资源文件 |
-| `CHANGELOG.md` | 1.0.0 完整更新日志 |
+| `PlainCraftLauncherNext-1.0.1.exe` | **单文件绿色版**，所有依赖已嵌入，双击即用，无需附带任何 DLL 或资源文件 |
+| `CHANGELOG.md` | 完整更新日志（含 1.0.0 与 1.0.1） |
 
-> GitHub 不支持 release 附件名含空格，故下载文件名为 `PlainCraftLauncherNext-1.0.0.exe`（列表显示名为 `Plain Craft Launcher Next.exe`）。下载后可按需重命名，不影响运行。
+> GitHub 不支持 release 附件名含空格，故下载文件名为 `PlainCraftLauncherNext-1.0.1.exe`（列表显示名为 `Plain Craft Launcher Next.exe`）。下载后可按需重命名，不影响运行。
 
 SHA-256 校验：
 
 ```powershell
-Get-FileHash "PlainCraftLauncherNext-1.0.0.exe" -Algorithm SHA256
-# C5CF924A013F201FA6322109B42A3C71B22D3855F88237D4BC14FBE4FC333E71
+Get-FileHash "PlainCraftLauncherNext-1.0.1.exe" -Algorithm SHA256
+# FC4C18A80120797991498F016687735445B69F30BBB05D8D60FBBA63E1F8DD31
 ```
 
 **单文件说明**：exe 已通过 PCL 内置的动态程序集加载机制嵌入全部托管 DLL（Newtonsoft.Json、NAudio、MeloongCore、PCLCS 等）、皮肤模板、帮助文档、Forge 安装器 jar 与 native `libwebp.dll`，运行时按需释放；`bin\Release` 中的 `Resources\*.dll` 只是开发副本，运行时**不需要**。
 
 > 运行环境：Windows 10/11 + **.NET Framework 4.8**（系统通常已自带）。
 > 运行时会在 exe 同级目录自动创建 `PCL\` 文件夹存放日志、设置与释放的 native DLL，属正常行为。
-> 首次启动会弹出 PCL 上游「开源版本说明」提示，可关闭。
+> 1.0.1 起已内置官方服务凭据，不再弹出要求自行申请密钥的「开源版本说明」。
 
 ---
 

@@ -455,10 +455,10 @@ Public Class FormMain
             End Try
             '上报
             Telemetry("启动")
-            '开源版本提示
-            If VersionBranchMain = "OpenSource" Then
-                MyMsgBox($"该版本中无法使用以下特性：{vbCrLf}- CurseForge API 调用：需要自行申请 API Key，然后添加到 ModSecret.vb 的开头{vbCrLf}- 正版登录：需要自行向微软申请 Client ID，然后添加到 ModSecret.vb 的开头{vbCrLf}- 更新与联网通知：避免滥用隐患{vbCrLf}- 主题切换：这是需要赞助解锁的纪念性质的功能，别让赞助者太伤心啦……{vbCrLf}- 百宝箱：开发早期往里面塞了些开发工具，整理起来太麻烦了……", "开源版本说明")
-            End If
+            '本分支已内置官方服务凭据：正版登录使用微软官方公开 Client ID，CurseForge 使用免 Key 的 MCIM 镜像。
+            '不再弹出上游「开源版本说明」要求用户自行申请 API Key / Client ID。
+            Logger.Info($"官方服务凭据就绪：微软正版登录 = {If(UseOfficialMsAuth, "内置公开 Client ID（授权码流）", "自建 Azure 应用（设备码流）")}；CurseForge = {If(String.IsNullOrWhiteSpace(CurseForgeAPIKey), "MCIM 免 Key 镜像", "官方 API + 自定义 Key")}。")
+            '开源版本仍不包含：更新与联网通知、赞助解锁主题切换、百宝箱（详见 README 与 CHANGELOG）
         End Sub, "初始化", ThreadPriority.Lowest)
 
         Logger.Info($"第三阶段加载用时：{GetTimeMs() - ApplicationStartTick} ms")
