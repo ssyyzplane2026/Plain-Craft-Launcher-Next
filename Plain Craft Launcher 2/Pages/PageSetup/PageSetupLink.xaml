@@ -1,0 +1,140 @@
+<local:MyPageRight
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:PCL" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" x:Class="PageSetupLink"
+    PanScroll="PanBack">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+
+            <local:MyCard Margin="0,15,0,15" Title="联机身份">
+                <StackPanel Margin="25,40,25,20">
+                    <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="34" />
+                        <RowDefinition Height="34" />
+                        <RowDefinition Height="34" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" VerticalAlignment="Center" Text="玩家名" Margin="0,0,25,0" />
+                    <local:MyTextBox Grid.Row="0" Grid.Column="1" x:Name="TextPlayerName" MaxHeight="28"
+                        local:SettingService.Key="LinkPlayerName" HintText="Steve"
+                        ToolTip="开房与加入房间时默认使用的 Minecraft 玩家名。" />
+                    <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="默认方案" Margin="0,0,25,0" />
+                    <local:MyComboBox Grid.Row="1" Grid.Column="1" x:Name="ComboDefaultMode" local:SettingService.Key="LinkDefaultMode">
+                        <local:MyComboBoxItem Content="PCL CE 联机（EasyTier）" IsSelected="True" ToolTip="房间码 + EasyTier P2P / 公共节点中继，跨地区可用性最好。" />
+                        <local:MyComboBoxItem Content="Terracotta 联机" ToolTip="兼容美西螈启动器的 Terracotta 房间码体系。" />
+                        <local:MyComboBoxItem Content="一键开服" ToolTip="直接创建并启动本地 Minecraft 服务器。" />
+                    </local:MyComboBox>
+                    <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="局域网端口" Margin="0,0,25,0" />
+                    <local:MyTextBox Grid.Row="2" Grid.Column="1" x:Name="TextMcPort" MaxHeight="28"
+                        local:SettingService.Key="LinkMinecraftPort" HintText="25565"
+                        ToolTip="开房时 Minecraft「对局域网开放」显示的端口，会作为输入框默认值。" />
+                    </Grid>
+                    <WrapPanel Margin="0,12,0,0">
+                        <local:MyButton MinWidth="170" Padding="13,5" Margin="0,0,20,0" Text="使用默认方案开房" ColorType="Highlight" Click="BtnQuickHost_Click" />
+                        <local:MyButton MinWidth="150" Padding="13,5" Text="前往联机主页" Click="BtnGoLink_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="连接选项">
+                <StackPanel Margin="25,40,25,20">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="28" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Left" Text="模式" Margin="0,0,25,0" />
+                        <local:MyComboBox Grid.Row="0" Grid.Column="1" x:Name="ComboLatencyMode" local:SettingService.Key="LinkLatencyMode">
+                            <local:MyComboBoxItem Content="优先直连" IsSelected="True" ToolTip="尽量不进行中转，而是 P2P 直连。" />
+                            <local:MyComboBoxItem Content="优先低延迟" ToolTip="如果使用中转节点能降低延迟，就不进行直连。&#xa;不过，这会增加社区节点的负载……" />
+                        </local:MyComboBox>
+                    </Grid>
+                    <local:MyCheckBox Height="28" Margin="0,12,0,0" Text="启用全地区多源下载" local:SettingService.Key="LinkGlobalDownload"
+                        ToolTip="关闭后仅使用官方源。开启时自动在官方源、BMCLAPI、MirrorZ、MCIM、8mi 之间回退，保证各地区的下载可用性。" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="公共节点" IsSwapped="True" CanSwap="True">
+                <StackPanel Margin="25,40,25,22">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="34" />
+                            <RowDefinition Height="34" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" VerticalAlignment="Center" Text="附加节点" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Row="0" Grid.Column="1" x:Name="TextPublicNodes" MaxHeight="28"
+                            local:SettingService.Key="LinkPublicNodes" HintText="留空使用内置公共节点"
+                            ToolTip="在内置公共节点之外追加节点，多个用英文逗号分隔。" />
+                        <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="自定义节点" Margin="0,0,25,0" />
+                        <local:MyTextBox Grid.Row="1" Grid.Column="1" x:Name="TextCustomPeer" MaxHeight="28"
+                            local:SettingService.Key="LinkCustomPeer"
+                            ToolTip="填写后将完全覆盖内置节点，仅连接此处填写的节点。&#xa;房主和加入者必须连接到至少一个相同节点，才能互相连上。&#xa;&#xa;使用逗号分隔多个节点，例如：&#xa;tcp://public.easytier.cn:11010,tcp://public2.easytier.cn:54321" />
+                    </Grid>
+                    <WrapPanel Margin="0,12,0,0">
+                        <local:MyButton MinWidth="140" Padding="13,5" Margin="0,0,20,0" Text="节点状态"
+                            local:CustomEventService.EventType="打开网页" local:CustomEventService.EventData="https://uptime.easytier.cn/" />
+                        <local:MyButton MinWidth="160" Padding="13,5" Margin="0,0,20,0" Text="光荣地贡献节点！" ColorType="Highlight"
+                            local:CustomEventService.EventType="打开网页" local:CustomEventService.EventData="https://shimo.im/docs/qKPttVvXKqPD8YDC#anchor-Dupo" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="一键开服默认值" IsSwapped="True" CanSwap="True">
+                <Grid Margin="25,40,25,22">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="34" />
+                        <RowDefinition Height="34" />
+                        <RowDefinition Height="34" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" VerticalAlignment="Center" Text="内存 (MB)" Margin="0,0,25,0" />
+                    <local:MyTextBox Grid.Row="0" Grid.Column="1" x:Name="TextServerMemory" MaxHeight="28"
+                        local:SettingService.Key="LinkServerMemory" HintText="2048" />
+                    <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="端口" Margin="0,0,25,0" />
+                    <local:MyTextBox Grid.Row="1" Grid.Column="1" x:Name="TextServerPort" MaxHeight="28"
+                        local:SettingService.Key="LinkServerPort" HintText="25565" />
+                    <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="Java 路径" Margin="0,0,25,0" />
+                    <local:MyTextBox Grid.Row="2" Grid.Column="1" x:Name="TextServerJava" MaxHeight="28"
+                        local:SettingService.Key="LinkServerJava" HintText="留空自动查找 D 盘 JRE"
+                        ToolTip="默认使用 D 盘 tools/java 下的 JRE；也可填写 java.exe 的完整路径。" />
+                </Grid>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="运行环境">
+                <StackPanel Margin="25,40,25,22">
+                    <TextBlock x:Name="TextEnvStatus" TextWrapping="Wrap" FontSize="13" LineHeight="20"
+                        Foreground="{DynamicResource ColorBrushGray3}" Text="正在检测……" />
+                    <WrapPanel Margin="0,14,0,0">
+                        <local:MyButton MinWidth="130" Padding="13,5" Margin="0,0,20,0" Text="检测环境" Click="BtnCheckEnv_Click" />
+                        <local:MyButton MinWidth="160" Padding="13,5" Margin="0,0,20,0" Text="自动安装 / 修复" ColorType="Highlight" Click="BtnInstallEnv_Click" />
+                        <local:MyButton MinWidth="130" Padding="13,5" Margin="0,0,20,0" Text="测试下载源" Click="BtnTestSource_Click" />
+                        <local:MyButton MinWidth="130" Padding="13,5" Text="打开工具目录" Click="BtnOpenTools_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="联机说明" IsSwapped="True" CanSwap="True">
+                <StackPanel Margin="25,40,25,22">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="21" Foreground="{DynamicResource ColorBrushGray3}"
+                        Text="PCL CE 联机：房主在单人游戏中「对局域网开放」，回到启动器点击开房并输入端口，把邀请码发给朋友；朋友点击加入，再在 Minecraft 多人游戏的局域网列表中选择房间。&#xa;&#xa;Terracotta 联机：流程相同，使用兼容美西螈启动器的公共节点体系。&#xa;&#xa;一键开服：直接创建本地服务器，配合上述任意一种联机方案即可让朋友加入。&#xa;&#xa;所有联机组件与服务端数据均安装在 D 盘，不依赖系统盘环境。" />
+                </StackPanel>
+            </local:MyCard>
+
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

@@ -1,0 +1,99 @@
+Next Craft Launcher (NCL)
+Copyright (c) 2026 ssyyzplane2026
+
+本项目是第三方基于 Plain Craft Launcher (PCL) 独立进行二次创作的产物，
+并非 PCL 官方版本，与龙腾猫跃及 PCL 官方无任何关联。
+
+================================================================================
+一、许可分层说明（重要）
+================================================================================
+
+本仓库包含不同来源的代码，适用不同许可，请勿将整个仓库视为单一 Apache-2.0 项目。
+
+1. 本项目的原创 / 新增部分 —— Apache License, Version 2.0（见根目录 LICENSE）
+
+   范围包括但不限于：
+   - Modules/Minecraft/ModLinkServer.vb        一键开服、Terracotta 联机、LAN 广播
+   - Modules/Minecraft/ModCEFeatures.vb        多源下载、EasyTier / Scaffolding 联机
+   - Modules/Minecraft/ModCEDownload.vb        PCL CE 下载分类
+   - Pages/PageDownload/PageDownloadCE.*       社区资源 / 安装包分类下载页
+   - Pages/PageSetup/PageSetupLink.*          设置中的「联机」选项卡
+   - Pages/PageLink/PageServerMain.*          一键开服页
+   - Pages/PageLink/PageLinkMain.*            联机主页（PCL CE 全地区开房 / 加入）
+   - Install-Environment.ps1、Run-Launcher.cmd、tools/rebuild_icon.py
+   - README.md、NOTICE、LICENSE、docs/ 以及 Images/icon.ico 中重绘的 NCL 字样
+
+   Copyright (c) 2026 ssyyzplane2026
+   Licensed under the Apache License, Version 2.0.
+
+2. 源自上游 PCL 的代码 —— 不适用 Apache-2.0
+
+   仍适用《PCL 分发有限许可》与《PCL 存储库合理使用指南》，原文见根目录
+   LICENCE 文件（请勿删除或修改）。
+   上游仓库：https://github.com/Meloong-Git/PCL
+   原作者：龙腾猫跃
+   赞助链接：https://meloong.com/afd/a/LTCat
+
+3. MeloongCore（原为上游 submodule，本仓库中已 vendored 为普通目录）
+
+   采用 Apache License, Version 2.0，全文见 MeloongCore/LICENSE.txt。
+   上游仓库：https://github.com/Meloong-Git/MeloongCore
+   说明：为保证克隆后可直接构建、并保留本项目的必要修改，这里以源码目录形式
+   随仓库分发，不再使用 git submodule；原 .gitmodules 已移除。
+
+4. 第三方运行时组件（不包含在本仓库内）
+
+   由 Install-Environment.ps1 按各自许可下载并解压到工作区 tools/ 目录，
+   其许可以其各自仓库为准：
+   - Eclipse Temurin JRE 21            GPLv2 + Classpath Exception
+   - Terracotta（Axolotl Launcher）   https://github.com/Axolotl-Launcher/Axolotl
+   - EasyTier 2.6.4                   https://github.com/EasyTier/EasyTier
+   - .NET SDK 8 / net48 引用程序集    各自随附许可
+
+================================================================================
+二、《PCL 存储库合理使用指南》履行情况
+================================================================================
+
+本项目属于该指南定义的「重度使用」，已按条款履行：
+
+- 条款 1：明确声明本项目为第三方基于 PCL 独立二次创作的产物
+          （见本文件、README 与启动器「关于」页面）。
+- 条款 3：关于页面首位给出「龙腾猫跃」署名及赞助链接
+          https://meloong.com/afd/a/LTCat；源代码已公开；继续保留并使用根目录
+          LICENCE 作为指南文件。
+- 条款 4：保留 PCL 原有的 Minecraft 正版购买劝导与赞助劝导，
+          未削弱 McLaunchPrecheck 相关实现。
+- 条款 5：保留 PCL 蓝色主题主色相；未实现任何与 PCL 赞助解锁功能类似的功能或表现。
+
+⚠ 条款 2（名称）提示：指南要求重度使用的衍生作品名称以
+「Plain Craft Launcher (PCL)」开头，并在其后添加足以表现由第三方修改的后缀。
+本项目沿用使用者指定的名称「Next Craft Launcher」，与该条文字要求存在差异。
+若需完全合规，建议更名为「Plain Craft Launcher (PCL) - Next Craft」，
+或向上游作者申请名称例外（https://github.com/Meloong-Git/PCL/discussions）。
+在更名前，本项目不主张已满足该条；其余条款均照常履行。
+
+================================================================================
+三、功能参考与致谢
+================================================================================
+
+- 龙腾猫跃 / Plain Craft Launcher       基础启动器、UI 与启动逻辑
+  https://github.com/Meloong-Git/PCL
+- PCL-Community / PCL-CE                下载分类、多源下载、EasyTier / Scaffolding 联机思路
+  https://github.com/PCL-Community/PCL-CE
+- Axolotl Launcher                      Terracotta 联机、一键开服思路
+  https://github.com/Axolotl-Launcher/Axolotl
+- BMCLAPI、MCIM、MirrorZ、8mi 等镜像源，以及 Forge、NeoForge、Fabric、
+  Legacy Fabric、Cleanroom、LabyMod、OptiFine、CurseForge、Mojang 等项目与维护者。
+- 关于页保留的 PCL 原致谢名单（bangbang93、z0z0r4、EasyTier、重庆大学镜像站、
+  00ll00、Patrick、Hao_Tian、MCBBS、PCL 内群等）。
+
+================================================================================
+四、免责声明
+================================================================================
+
+本软件按「现状」提供，不提供任何明示或暗示的担保。使用者需自行遵守
+Minecraft 最终用户许可协议（EULA）及所在地区的法律法规；使用第三方镜像源、
+公共联机节点与联机工具所产生的风险由使用者自行承担。
+
+本项目与 Mojang / Microsoft、PCL 官方，以及上述第三方项目之间，
+均不存在隶属、授权背书或官方合作关系。
