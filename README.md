@@ -69,7 +69,29 @@ Next Craft Launcher（NCL）在 PCL 原生 UI 与启动逻辑之上，补齐了�
 
 ---
 
-## 快速开始
+## 获取发布版（推荐）
+
+**最新版本：[1.0.0](https://github.com/ssyyzplane2026/Next-Craft-Launcher/releases/tag/v1.0.0)**（2026-12-05）
+
+| 文件 | 说明 |
+| --- | --- |
+| `NextCraftLauncher-1.0.0.exe` | **单文件绿色版**，所有托管 DLL、皮肤模板、帮助文档与 native 依赖均已嵌入，双击即用，无需附带任何其他文件 |
+| `CHANGELOG.md` | 1.0.0 完整更新日志 |
+
+下载后建议校验 SHA-256：
+
+```powershell
+Get-FileHash "NextCraftLauncher-1.0.0.exe" -Algorithm SHA256
+# 78487940E04685AEC65671EA4BCAEED2A59786547A8525C4FFBA343AD6C1BAD1
+```
+
+> 运行环境：Windows 10/11 + .NET Framework 4.8（系统通常已自带）。
+> 运行时会在 exe 同级目录自动创建 `PCL\` 文件夹存放日志、设置与释放的 native DLL，属正常行为。
+> 首次启动会弹出 PCL 上游「开源版本说明」提示，可关闭。
+
+---
+
+## 快速开始（从源码构建）
 
 > 环境要求：Windows 10/11 x64、PowerShell 5.1+、.NET Framework 4.8 运行时。
 > 构建工具与运行时由脚本自动下载，无需手动安装 Visual Studio。
